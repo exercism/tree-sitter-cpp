@@ -53,6 +53,7 @@ const ASSIGNMENT_OPERATORS = [
 const commaSep = C.commaSep;
 const commaSep1 = C.commaSep1;
 const preprocIf = C.preprocIf;
+const preprocessor = C.preprocessor;
 
 module.exports = grammar(C, {
   name: 'cpp',
@@ -427,11 +428,25 @@ module.exports = grammar(C, {
       ),
     ),
 
+    // Allows spaces or tabs between the path and the end of the line,
+    // as in `#include <string> `.
+    preproc_include: $ => seq(
+      preprocessor('include'),
+      field('path', choice(
+        $.string_literal,
+        $.system_lib_string,
+        $.identifier,
+        alias($.preproc_call_expression, $.call_expression),
+      )),
+      token.immediate(/[ \t]*\r?\n/),
+    ),
+
     template_instantiation: $ => prec(1, seq(
       optional('extern'),
       'template',
       optional($._declaration_specifiers),
-      field('declarator', $._declarator),
+      // The declarator is absent when instantiating a class: `template class A<int>;`
+      field('declarator', optional($._declarator)),
       ';',
     )),
 
@@ -498,7 +513,8 @@ module.exports = grammar(C, {
       $._declaration_specifiers,
       field('declarator', optional(choice($._declarator, $.abstract_reference_declarator))),
       '=',
-      field('default_value', $.expression),
+      // A braced default argument is valid: `Point p = {0, 0}`.
+      field('default_value', choice($.expression, $.initializer_list)),
     ),
 
     variadic_parameter_declaration: $ => seq(

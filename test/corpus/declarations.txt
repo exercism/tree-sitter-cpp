@@ -862,27 +862,27 @@ class A final : [[deprecated]] public B {};
       (identifier)
       (parameter_list)))
   (declaration
-        (attribute_declaration
-          (attribute
-            (identifier)
-            (identifier))
-          (attribute
-            (identifier))
-          (attribute
-            (identifier))
-          (attribute
-            (identifier)
-            (argument_list
-              (string_literal
-                (string_content)))))
-        (attribute_declaration
-          (attribute
-            (identifier)))
-        (storage_class_specifier)
-        (primitive_type)
-        (function_declarator
-          (identifier)
-          (parameter_list)))
+    (attribute_declaration
+      (attribute
+        (identifier)
+        (identifier))
+      (attribute
+        (identifier))
+      (attribute
+        (identifier))
+      (attribute
+        (identifier)
+        (argument_list
+          (string_literal
+            (string_content)))))
+    (attribute_declaration
+      (attribute
+        (identifier)))
+    (storage_class_specifier)
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list)))
   (function_definition
     (attribute_declaration
       (attribute
@@ -2399,3 +2399,117 @@ inline constexpr MyEnum operator|(MyEnum bit0, MyEnum bit1) noexcept
         (argument_list
           (identifier))))
     (compound_statement)))
+
+================================================================================
+Explicit instantiation of a class without a declarator
+================================================================================
+
+template struct a::b<int>;
+template class c<int>;
+template struct d;
+extern template class e<int>;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (template_instantiation
+    (struct_specifier
+      (qualified_identifier
+        (namespace_identifier)
+        (template_type
+          (type_identifier)
+          (template_argument_list
+            (type_descriptor
+              (primitive_type)))))))
+  (template_instantiation
+    (class_specifier
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type))))))
+  (template_instantiation
+    (struct_specifier
+      (type_identifier)))
+  (template_instantiation
+    (class_specifier
+      (template_type
+        (type_identifier)
+        (template_argument_list
+          (type_descriptor
+            (primitive_type)))))))
+
+================================================================================
+Braced default arguments in parameter lists
+================================================================================
+
+struct Robot {
+  Robot(std::pair<int, int> position = {0, 0}, int n = {});
+};
+void f(std::vector<int> v = {1, 2});
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (struct_specifier
+    (type_identifier)
+    (field_declaration_list
+      (declaration
+        (function_declarator
+          (identifier)
+          (parameter_list
+            (optional_parameter_declaration
+              (qualified_identifier
+                (namespace_identifier)
+                (template_type
+                  (type_identifier)
+                  (template_argument_list
+                    (type_descriptor
+                      (primitive_type))
+                    (type_descriptor
+                      (primitive_type)))))
+              (identifier)
+              (initializer_list
+                (number_literal)
+                (number_literal)))
+            (optional_parameter_declaration
+              (primitive_type)
+              (identifier)
+              (initializer_list)))))))
+  (declaration
+    (primitive_type)
+    (function_declarator
+      (identifier)
+      (parameter_list
+        (optional_parameter_declaration
+          (qualified_identifier
+            (namespace_identifier)
+            (template_type
+              (type_identifier)
+              (template_argument_list
+                (type_descriptor
+                  (primitive_type)))))
+          (identifier)
+          (initializer_list
+            (number_literal)
+            (number_literal)))))))
+
+================================================================================
+Include with trailing whitespace
+================================================================================
+
+#include <string> 	
+#include "a.h"  
+int x;
+
+--------------------------------------------------------------------------------
+
+(translation_unit
+  (preproc_include
+    (system_lib_string))
+  (preproc_include
+    (string_literal
+      (string_content)))
+  (declaration
+    (primitive_type)
+    (identifier)))
